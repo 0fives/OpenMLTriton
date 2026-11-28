@@ -44,6 +44,19 @@ reads as "coming soon," not "done"). **The obvious next step, if anyone picks th
 them and asking** - a real specialist business with this specific, 15-year-old history is a far better
 source of a direct answer than any more forum archaeology.
 
+**Deeper dig, same day: a nuance worth knowing before calling them.** Their current site has a dedicated
+page (`rpw.com.au/mitsubishi-specialist/`, a real permalink still live from their older site, found via a
+2016 Wayback snapshot) that explicitly lists *"Mitsubishi Triton 2000 - Current all variations including
+diesel"* among the models they've worked on - a direct, current, first-party claim of experience across the
+whole Triton range, not just 2010 forum chatter. **However**, their visible public work (a 2016 archived
+"Performance Packages" list, and years of Facebook posts found via search) is almost entirely **V6
+(6G72/6G74/6G75) engine conversions, superchargers, and diesel tuning** for the Triton/Pajero/Challenger
+platform - no Facebook post or package name found specifically mentions the 2.4L petrol 4G64. This doesn't
+rule them out (their own page claims "all variations," and ECU reflashing expertise on the chip family
+would very plausibly transfer across engine variants on the same platform) - but it means: when contacting
+them, be upfront that it's the 4-cylinder petrol specifically, since their most visible, advertised work is
+the V6/diesel side of the same vehicle.
+
 ---
 
 ## Two Triton-specific threads found on OpenECU, titles only - content not recoverable (2026-11-28)

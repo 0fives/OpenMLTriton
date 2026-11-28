@@ -42,9 +42,12 @@ Getting a real tune onto this ECU is actually two separate problems, and it's wo
   M32R security handshake looks like, which is useful context either way.
 - **A real, currently-operating Australian specialist shop (Racing Performance Works, Perth) has 15+ years
   of history doing exactly this kind of Mitsubishi ECU work**, including a 2010 project specifically aimed
-  at Triton/Pajero/Outlander reflashing with EcuFlash/EvoScan/OpenECU. They're still trading today and still
-  list EcuFlash and "Factory ECU Remapping" among their current services. See the log for contact details -
-  this is a far better next step than more forum archaeology.
+  at Triton/Pajero/Outlander reflashing with EcuFlash/EvoScan/OpenECU, and a current page explicitly
+  claiming Triton work "all variations including diesel." They're still trading today and still list
+  EcuFlash and "Factory ECU Remapping" among their current services. Their *visible* public work (Facebook,
+  package names) skews heavily V6/diesel, not the 4-cylinder petrol specifically - worth being upfront about
+  that when contacting them. See the log for contact details - this is a far better next step than more
+  forum archaeology.
 
 ## What's NOT confirmed
 
