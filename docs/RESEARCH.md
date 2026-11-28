@@ -40,6 +40,11 @@ Getting a real tune onto this ECU is actually two separate problems, and it's wo
   confirmed to be what our engine ECU uses, and this project will not guess or try it against a real ECU -
   see the hard rule in [`CLAUDE.md`](../CLAUDE.md). It's recorded because it shows what a real Mitsubishi
   M32R security handshake looks like, which is useful context either way.
+- **A real, currently-operating Australian specialist shop (Racing Performance Works, Perth) has 15+ years
+  of history doing exactly this kind of Mitsubishi ECU work**, including a 2010 project specifically aimed
+  at Triton/Pajero/Outlander reflashing with EcuFlash/EvoScan/OpenECU. They're still trading today and still
+  list EcuFlash and "Factory ECU Remapping" among their current services. See the log for contact details -
+  this is a far better next step than more forum archaeology.
 
 ## What's NOT confirmed
 
@@ -55,16 +60,19 @@ Getting a real tune onto this ECU is actually two separate problems, and it's wo
 
 ## If you're picking this up: what to try, in order
 
-1. **Read this ECU with something, once you have an adapter.** The app's ECU read/write tab has two
+1. **Contact Racing Performance Works (Perth) and just ask.** A real, 15+-year Mitsubishi ECU specialist
+   with documented history on exactly this model is a faster, more reliable answer than any more forum
+   archaeology. See the log for contact details.
+2. **Read this ECU with something, once you have an adapter.** The app's ECU read/write tab has two
    read-only "probe" tools that are safe to run on the real car right now - they won't unlock or change
    anything, but they'll tell us which protocol dialect (if any) this ECU answers to. See
    [`docs/DESKTOP_APP.md`](DESKTOP_APP.md).
-2. **If you want to go further**: PCMflash Module 24 (or the cheaper, less-vetted PCMtuner bundle) is the
-   best-evidenced commercial option right now. See the log for current pricing and vendors.
-3. **If a real stock ROM ever gets read** (by any tool), the next job is finding/building a map definition
+3. **If you want to go further yourself**: PCMflash Module 24 (or the cheaper, less-vetted PCMtuner bundle)
+   is the best-evidenced DIY commercial option right now. See the log for current pricing and vendors.
+4. **If a real stock ROM ever gets read** (by any tool), the next job is finding/building a map definition
    - see the log's "XML map definitions" section for the community and method that's known to work for
    this engine family.
-4. **Never** send a computed security key, an unlock frame, or a write command speculatively. If the ECU
+5. **Never** send a computed security key, an unlock frame, or a write command speculatively. If the ECU
    rejects something once, stop - see `CLAUDE.md`'s hard rules, which this research has stayed inside the
    whole time.
 

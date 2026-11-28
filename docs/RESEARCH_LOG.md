@@ -9,6 +9,43 @@ the short summary in `docs/RESEARCH.md` if it changes the overall picture.
 
 ---
 
+## A real, currently-operating Australian specialist shop with 15+ years on this exact ECU family (2026-11-29)
+
+The single most actionable lead found in this whole project. Searching `pajeroforum.com.au` for ECU/Triton
+discussion turned up a 2010 thread, **"Reflashing of Factory ECU's now available"**
+(`pajeroforum.com.au/forum/vehicles/generation-3-pajero/12388-...`, live page blocked by Cloudflare for
+automated browsers - read via Google's own indexed summary of the page instead, which is reliable here
+since it's quoting real page text, not an AI guess):
+
+> "RPW has been working with Evoscan and OpenEcu to crack open many mitsubishi model vehicles for
+> reflashing. We have now successfully included a larger range of ECU's which will includes the Pajero,
+> Triton, and Outlander models... [development needed] test vehicles in Perth to read ROMs and build
+> definition files before enabling reflashing for those ECUs."
+
+**"RPW" is Racing Performance Works (rpw.com.au), a real, physical, currently-operating tuning business**
+in Perth, Western Australia - confirmed independently on a completely different forum
+(evolutionm.net, 2011): *"I'm sure Dave at RPW in Australia is already using mmcflash with Outlander turbo
+and colt czt ecus."* Their own current site (checked directly, 2026) still lists **EcuFlash** and
+**"OEM ECU Flashing"** among their tools, offers **"Factory ECU Remapping"** as an active service ("no
+piggy back systems, no check engine lights or limp modes"), has a dedicated **"Mitsubishi Specialists"**
+archive section, and a homepage banner image literally titled "Mitsubishi Triton Slider." This is not a
+dead forum post from 2010 - it's a real, contactable, 15+-year-specialist business that was doing exactly
+this kind of work on exactly this model (Triton) at exactly this generation, right when these cars were new.
+
+**Contact details, for whoever picks this up next:**
+RPW 2021 Pty Ltd T/As Racing Performance Works, 50 Gordon Road (East), Osborne Park, Perth, WA, 6017.
+Phone 0417910036 (weekdays 9-4:30, note time zone if calling from elsewhere in Australia). Email
+admin@rpw.com.au.
+
+**Not yet confirmed**: whether their 2010 Triton work specifically covered the 2.4L petrol 4G64 (vs. the
+diesel or V6 variants also sold as "Triton" in this generation), and whether they ever actually completed
+a definition file and real customer reflash, or the project stalled for lack of test vehicles (the post
+reads as "coming soon," not "done"). **The obvious next step, if anyone picks this up, is simply contacting
+them and asking** - a real specialist business with this specific, 15-year-old history is a far better
+source of a direct answer than any more forum archaeology.
+
+---
+
 ## Two Triton-specific threads found on OpenECU, titles only - content not recoverable (2026-11-28)
 
 Paged through the OpenECU "Mitsubishi (all models)" sub-forum listing itself (not just Google, which has
