@@ -1,0 +1,1 @@
+{"version":"0.0.1","configurations":[{"name":"gui","runtimeExecutable":"python","runtimeArgs":["-c","from openmltriton.gui import main; main(open_browser=False, port=8765)"],"port":8765}]}

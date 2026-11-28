@@ -1,0 +1,1 @@
+# Nothing to install: pyserial is included in vendor/. PyInstaller is only needed to build the app.

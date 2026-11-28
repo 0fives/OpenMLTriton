@@ -1,0 +1,32 @@
+name: Build apps
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: macos-14, name: OpenMLTriton-mac-AppleSilicon}
+          - {os: macos-15-intel, name: OpenMLTriton-mac-Intel}
+          - {os: windows-latest, name: OpenMLTriton-windows}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install pyinstaller
+      - run: python -m unittest tests.test_all
+      - name: Build
+        shell: bash
+        run: |
+          SEP=$([ "$RUNNER_OS" = "Windows" ] && echo ";" || echo ":")
+          pyinstaller --noconfirm --windowed --name OpenMLTriton --paths vendor \
+            --add-data "openmltriton/web${SEP}openmltriton/web" --add-data "vendor/LICENSE-pyserial.txt${SEP}." \
+            --hidden-import serial.tools.list_ports app.py
+      - name: Zip the Mac app (keeps it runnable)
+        if: runner.os == 'macOS'
+        run: ditto -c -k --keepParent dist/OpenMLTriton.app dist/OpenMLTriton-mac.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: ${{ runner.os == 'macOS' && 'dist/OpenMLTriton-mac.zip' || 'dist/OpenMLTriton' }}

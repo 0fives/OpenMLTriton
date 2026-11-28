@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><script>try{document.documentElement.dataset.theme=localStorage.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenMLTriton</title>
+<style>
+:root{--bg:#f2f2f7;--panel:#fff;--ink:#0b0b0c;--mut:#6c6c72;--line:#e0e0e5;--acc:#007aff;--bad:#d70015;--ok:#248a3d;--warn:#c9610a;--tile:#f2f2f7;--fill:#e9e9ef;--side:#fbfbfd}
+:root[data-theme="dark"]{--bg:#000;--panel:#1c1c1e;--ink:#fff;--mut:#98989f;--line:#38383a;--acc:#0a84ff;--bad:#ff453a;--ok:#30d158;--warn:#ff9f0a;--tile:#2c2c2e;--fill:#2c2c2e;--side:#111113;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 20px 10px 16px;background:var(--side);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;min-height:57px}
+h1{font-size:17px;margin:0;width:180px;letter-spacing:-.2px}h1 b{color:var(--acc)}
+select,input,button,textarea{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:6px 11px}
+button{cursor:pointer;border-color:transparent;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);font-weight:600}
+button.p{background:var(--acc);color:#fff}button:disabled{opacity:.4;cursor:default}
+button.d{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 55%,transparent);outline-offset:1px}
+.pill{padding:3px 10px;border-radius:99px;font-size:12px;border:1px solid var(--line);color:var(--mut)}.pill.on{color:var(--ok);border-color:var(--ok)}
+nav{position:fixed;top:var(--top,57px);bottom:0;left:0;width:196px;display:flex;flex-direction:column;gap:3px;padding:12px 10px;background:var(--side);border-right:1px solid var(--line);overflow-y:auto}
+nav button{display:flex;justify-content:space-between;align-items:center;text-align:left;background:none;color:var(--ink);font-weight:500;padding:9px 12px}
+nav button kbd{font:11px ui-monospace,Menlo,Consolas,monospace;color:var(--mut)}
+nav button.on{background:color-mix(in srgb,var(--acc) 15%,transparent);color:var(--acc)}
+main{margin-left:196px;padding:22px 26px;max-width:1300px}section{display:none}section.on{display:block}
+section>h2.title{font-size:30px;margin:0 0 14px;letter-spacing:-.6px}
+@media (max-width:760px){nav{position:static;width:auto;flex-direction:row;overflow-x:auto}nav button kbd{display:none}main{margin-left:0;padding:16px}h1{width:auto}}
+.card{background:var(--panel);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+.card h2{font-size:15px;margin:0 0 10px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+.tile{background:var(--panel);border-radius:14px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.07)}.tile .n{color:var(--mut);font-size:12px}
+.tile .v{font-size:30px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.5px}.tile .u{font-size:12px;color:var(--mut);margin-left:3px}
+.tile canvas{width:100%;height:36px;display:block;margin-top:4px}
+table{border-collapse:collapse;width:100%}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mut);font-weight:500}
+tr.pick{cursor:pointer}tr.pick:hover,tr.pick:focus{background:var(--tile)}
+.grid{overflow:auto}.grid table{width:auto}.grid td,.grid th{padding:2px;text-align:center;font-variant-numeric:tabular-nums}
+.grid input{width:62px;text-align:center;padding:4px 2px;border-radius:4px;border:1px solid transparent;background:transparent}
+.grid th{padding:3px 6px}
+.mut{color:var(--mut)}.err{color:var(--bad)}.ok{color:var(--ok)}.warnt{color:var(--warn)}
+.pidlist{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0}.pidlist label{white-space:nowrap}
+.warn{border-left:4px solid var(--warn)}code{background:var(--tile);padding:1px 5px;border-radius:4px}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.fields label{display:flex;flex-direction:column;font-size:12px;color:var(--mut)}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;display:none;max-width:80%;z-index:9}
+a{color:var(--acc)}a.btn{display:inline-block;text-decoration:none;color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent);font-weight:600;border-radius:9px;padding:6px 11px}
+#route{width:100%;height:320px;display:block;background:var(--tile);border-radius:12px}
+</style></head><body>
+<header>
+  <h1><b>OpenML</b>Triton</h1>
+  <select id="port" title="Adapter"></select>
+  <select id="proto" title="Protocol"><option value="0">Auto protocol</option><option value="3">ISO 9141-2</option><option value="4">KWP slow</option><option value="5">KWP fast</option><option value="6">CAN 11-bit 500k</option><option value="7">CAN 29-bit 500k</option></select>
+  <button id="refresh" title="Rescan ports">&#8635;</button>
+  <button class="p" id="connect">Connect</button>
+  <span style="flex:1"></span><button id="theme" title="Light / dark (T)"></button>
+  <button id="quit" title="Close OpenMLTriton">Quit</button><span class="pill" id="status">Disconnected</span><span class="mut" id="extra"></span>
+</header>
+<nav id="tabs"></nav>
+<main>
+<section id="t-dash">
+  <div class="card"><div class="row"><button id="scan">1. Scan vehicle</button><span class="mut" id="scaninfo">Connect, then scan to see which sensors your ECU reports.</span></div>
+    <div class="pidlist" id="pids"></div>
+    <div class="row"><button class="p" id="livego" disabled>Start live data</button><a class="btn" href="/api/live.csv" download="openmltriton-log.csv">Save log (CSV)</a><span class="err" id="liveerr"></span></div><p class="mut">Every live session is also saved automatically in your OpenMLTriton/logs folder.</p></div>
+  <div class="tiles" id="tiles"></div>
+</section>
+<section id="t-codes">
+  <div class="card"><div class="row"><button class="p" id="readdtc">Read codes</button><button class="d" id="cleardtc">Clear codes</button>
+    <span class="mut">Clearing also resets fuel trims and readiness monitors. Note the codes first.</span></div>
+    <table id="dtcs" style="margin-top:12px"></table></div>
+  <div class="card"><h2>Code lookup <span class="mut">(works offline, no car needed)</span></h2><input id="dtcq" placeholder="Type a code or word, e.g. P0171 or injector" style="width:min(100%,340px)">
+    <p class="mut">No factory list for the ML 2.4 was found. Check the "Source" column and confirm important faults in a service manual.</p>
+    <div style="max-height:360px;overflow:auto"><table id="dtcall"></table></div></div>
+</section>
+<section id="t-rom">
+  <div class="card"><h2>ROM file</h2><div class="row"><input type="file" id="romfile"><a class="btn" id="romdl" href="/api/rom/download" download="modified.bin">Download modified ROM</a><button id="romrevert">Revert all edits</button></div>
+    <p class="mut" id="rominfo">No ROM loaded. Open a stock ROM .bin you have read from your ECU.</p></div>
+  <div class="card"><h2>Maps</h2><div class="row"><select id="maps"></select><button id="openmap">Open map</button><button id="delmap" class="d">Remove</button>
+    <input type="file" id="defimport" style="max-width:220px"><a class="btn" href="/api/rom/maps/export" download="openmltriton-maps.json">Export definitions</a></div>
+    <div id="mapview" style="margin-top:14px"></div></div>
+  <div class="card"><h2>Add / edit a map definition</h2>
+    <div class="fields" id="mapform"></div><div class="row" style="margin-top:10px"><button id="savemap">Save definition</button><span class="mut">Addresses accept hex (0x1A2B0). Set min/max so edits can never exceed safe values.</span></div></div>
+  <div class="card"><h2>Find axes <span class="mut">(RPM / load axes - starting points for locating maps)</span></h2><button id="axes">Search ROM</button><div id="axeslist" style="max-height:240px;overflow:auto;margin-top:8px"></div></div>
+  <div class="card"><h2>Checksum <span class="mut">(a number the ECU checks before it trusts a ROM - get this wrong and a real ECU may refuse the file or throw a fault code)</span></h2>
+    <div class="row"><span id="sums" class="mut"></span><span id="m32rsum" class="mut"></span></div>
+    <p class="mut">Generic method: pick any 32-bit word in the ROM, and this makes the whole file sum to zero. Only use this if your <i>stock</i> ROM also already sums to zero - check the stock ROM's sum32 above first.</p>
+    <div class="row"><input id="sumaddr" placeholder="adjust word address 0x..."><button id="fixsum">Fix sum32 to zero</button></div>
+    <p class="mut">Mitsubishi M32R method (research-based, unverified on this exact ECU - see docs/RESEARCH.md): the actual formula this chip family is believed to use. Only try it if "M32R checksum" above already shows a clear pass/fail, and only on a ROM you're not afraid to re-dump and start over with.</p>
+    <div class="row"><button id="fixsumM32r">Fix using the Mitsubishi M32R method</button></div></div>
+</section>
+<section id="t-flash">
+  <div class="card warn"><h2>Test the ECU &amp; copy its memory <span class="mut">(look only - nothing is changed)</span></h2><p id="flashmsg"></p>
+    <p class="mut">This only asks the ECU questions and listens for an answer. It cannot erase, damage or change anything.</p>
+    <p class="mut">To use it, the ECU needs to be wired up specially and switched into a mode made for copying its memory
+      (not just plugged into the normal socket). We copied the settings below from someone else's project for a
+      <i>different</i> Mitsubishi-made computer chip, so we don't yet know if they work on your exact ECU
+      (part number <b>1860A695</b>) - that's exactly what this test is for. If you can, try this on a spare ECU
+      before your car's own one.</p>
+    <div class="fields"><label>Cable / port to use<select id="bport"></select></label>
+      <label>Connection speed<input id="bbaud" value="57600"></label>
+      <label style="grid-column:span 2">Unlock code (leave blank to just test)<input id="bunlock" placeholder="only type this if someone has given you the exact code for your ECU"></label>
+      <label>Size of the ECU's memory<select id="bsize"><option value="524288">512 KB</option><option value="786432">768 KB</option><option value="1048576">1 MB</option></select></label></div>
+    <div class="row" style="margin-top:10px"><button id="bprobe">Test the ECU</button><button class="p" id="bread">Copy the memory to a file</button><button id="bcancel" class="d">Cancel</button><progress id="bprog" value="0" max="1" style="width:200px"></progress><span id="bmsg" class="mut"></span></div>
+    <pre id="bout" class="mut"></pre>
+    <p class="mut">A successful copy is saved automatically and opens in the tuning screen. If the ECU says the
+      unlock code is wrong, stop there - don't try another guess, as a wrong code is how ECUs get damaged.</p></div>
+  <div class="card"><h2>Try a second way of asking <span class="mut">(look only - nothing is changed)</span></h2>
+    <p class="mut">This tries a different way of "knocking" on the ECU, based on a real project someone built for a
+      Subaru that happens to use a similar Mitsubishi-made chip. It isn't built for your car, so it may well get no
+      answer at all - that's fine, it still tells us something. It only asks "are you there, and what code would
+      you need to unlock?" and then stops. It never guesses an answer, so it cannot unlock, erase or change anything.</p>
+    <div class="row"><button id="bprobe2">Try this</button><span id="bmsg2" class="mut"></span></div>
+    <pre id="bout2" class="mut"></pre></div>
+  <div class="card"><h2>Ask for one small piece of memory, without a key <span class="mut">(look only - nothing is changed)</span></h2>
+    <p class="mut">A further step along the same "second way of asking" above: it sends one single, real request for
+      64 bytes of the ECU's memory, but still without ever sending the unlock code (we don't have one, and won't
+      guess). On a properly locked ECU this is expected to get no answer, or a polite "no" - either is a useful
+      result. It is never the command this app would use to write anything; it only ever asks to read.</p>
+    <div class="row"><button id="bprobe3">Try this</button><span id="bmsg3" class="mut"></span></div>
+    <pre id="bout3" class="mut"></pre></div>
+  <div class="card"><h2>Before writing anything to the ECU - checklist</h2><ul><li>You've already copied the original memory twice, and both copies match exactly</li><li>A battery charger is connected and will stay connected the whole time</li><li>You've tried this on a spare ECU first, not the one in the car</li><li>You will not turn the key off while this is happening</li></ul></div>
+</section>
+<section id="t-adv">
+  <div class="card"><h2>Ask the ECU for extra information <span class="mut">(look only - nothing is changed)</span></h2>
+    <p class="mut">Mitsubishi's own workshop tool can get far more information out of the car's computer than the
+      handful of readings on the Live dashboard, by switching into a fuller conversation with it first. This does
+      that same thing, then asks for named pieces of information one at a time and shows whatever comes back.
+      Nothing the car does is ever changed by this.</p>
+    <p class="mut">This does <b>not</b> include the kind of command that makes the car <i>do</i> something, such as
+      turning the radiator fan on for a test. Those are real commands that exist, but this app leaves them out on
+      purpose, because sending the wrong one could do something unexpected. If you ever want to try one, that's
+      what the box below ("Send your own command") is for - done by hand, one at a time, not automatically.</p>
+    <div class="row"><button id="udsopen">Start the fuller conversation</button><span id="udsstatus" class="mut"></span></div>
+    <div class="row" style="margin-top:8px"><button id="udscommon">Try a standard list of questions</button>
+      <input id="udscustom" placeholder="or type your own codes to try, e.g. F190 F18C" style="width:280px"><button id="udssweep">Ask</button></div>
+    <table id="udsout" style="margin-top:10px"></table></div>
+  <div class="card warn"><h2>Send your own command <span class="mut">(for people who know exactly what they're sending)</span></h2>
+    <p class="mut">This sends whatever you type, exactly as typed, with no checks and no safety net. It's the one
+      place in this app that could make the car actually do something, not just read information. Don't use this
+      unless you already know what the command does - for everything else in the app, you don't need this box.</p>
+    <div class="row"><input id="rawhex" placeholder="e.g. 09 02" style="width:200px"><button id="rawgo">Send</button></div><pre id="rawout" class="mut"></pre></div>
+  <div class="card"><h2>Diagnostic log</h2><p class="mut">If something doesn't work on your vehicle, connect, try the action, then save this log and send it to whoever is helping you. It contains only adapter traffic - no personal data except the VIN if you scanned.</p>
+    <a class="btn" href="/api/log" download="openmltriton-diagnostic-log.txt">Save diagnostic log</a></div>
+</section>
+<section id="t-ute">
+  <div class="card"><div class="row"><input type="file" id="utefile" accept=".json"><span class="mut" id="uteinfo">On the head unit: Settings &gt; Backup &gt; Save to USB. Open that file here. Nothing is uploaded anywhere.</span></div></div>
+  <div id="uteview" hidden>
+    <div class="tiles" id="utetotals"></div>
+    <div class="card" id="tripcard" hidden><h2 id="triptitle"></h2><canvas id="route"></canvas><div class="tiles" id="tripstats" style="margin-top:12px"></div></div>
+    <div class="card"><h2>Trips <span class="mut">(click or press Enter for the route)</span></h2><input id="tripfind" placeholder="Filter by date, e.g. Nov" style="width:min(100%,260px)"><table id="utetrips"></table></div>
+    <div class="card"><h2>Servicing</h2><table id="uteservice"></table></div>
+    <div class="card"><h2>Service history</h2><table id="utelog"></table></div>
+    <div class="card"><h2>Fill-ups</h2><table id="utefills"></table></div>
+  </div>
+</section>
+<section id="t-manual">
+  <div class="card"><h2>Search your manuals</h2><input id="manq" placeholder="e.g. brake pad" style="width:min(100%,380px)"><table id="manhits"></table></div>
+  <div class="card"><h2>Manuals on this computer</h2><p class="mut">Only the PDFs you add are here. Check each covers your 2.4 petrol before following it. A manual is searchable when its .idx.gz file is added too.</p>
+    <table id="manlist"></table><div class="row" style="margin-top:10px"><input type="file" id="manadd" multiple accept=".pdf,.gz"><span class="mut" id="manmsg"></span></div></div>
+</section>
+</main><div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+async function api(path,opts={}){const r=await fetch(path,opts);const ct=r.headers.get('content-type')||'';const d=ct.includes('json')?await r.json():await r.text();if(!r.ok)throw new Error(d.error||'Request failed');return d}
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const post=(p,b)=>api(p,{method:'POST',body:JSON.stringify(b||{})});
+function toast(m,err){const t=$('#toast');t.textContent=m;t.style.background=err?'var(--acc)':'var(--ink)';t.style.color=err?'#fff':'var(--bg)';t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',err?6000:2500)}
+async function run(fn){try{return await fn()}catch(e){toast(e.message,1)}}
+const TABS=[['dash','Live dashboard'],['codes','Fault codes'],['ute','Trips & service'],['manual','Manuals'],['rom','ROM tuner'],['flash','ECU read / write'],['adv','Advanced']];
+$('#tabs').innerHTML=TABS.map(([k,l],i)=>`<button data-t="${k}"><span>${l}</span><kbd>${i+1}</kbd></button>`).join('');
+TABS.forEach(([k,l])=>$('#t-'+k).insertAdjacentHTML('afterbegin',`<h2 class="title">${l}</h2>`));
+function tab(k){$$('section').forEach(s=>s.classList.toggle('on',s.id==='t-'+k));$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===k));try{localStorage.tab=k}catch(e){}}
+$$('#tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));tab((()=>{try{return localStorage.tab}catch(e){}})()||'dash');
+
+// the side bar starts wherever the (wrapping) top bar ends
+new ResizeObserver(()=>document.documentElement.style.setProperty('--top',$('header').offsetHeight+'px')).observe($('header'));
+
+// ---- theme and keyboard
+function paintTheme(){$('#theme').textContent=document.documentElement.dataset.theme==='dark'?'Light':'Dark'}
+function flipTheme(){const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.theme=t}catch(e){}paintTheme()}
+$('#theme').onclick=flipTheme;paintTheme();
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
+ const n=+e.key;if(n>=1&&n<=TABS.length)tab(TABS[n-1][0]);else if(e.key==='t'||e.key==='T')flipTheme();else if(e.key==='/'){const i=$('section.on input:not([type=file]):not([type=checkbox])');if(i){e.preventDefault();i.focus()}}});
+$('#rawhex').addEventListener('keydown',e=>{if(e.key==='Enter')$('#rawgo').click()});
+
+// ---- head unit data (read in the browser only)
+let ute=null;
+const n0=(v,d=0)=>v==null?'–':Number(v).toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d});
+const when=t=>new Date(t).toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'});
+const mins=ms=>ms>=3600000?`${Math.floor(ms/3600000)} h ${Math.floor(ms%3600000/60000)} min`:`${Math.floor(ms/60000)} min`;
+const tile=(n,v,u='')=>`<div class="tile"><div class="n">${n}</div><span class="v">${v}</span><span class="u">${u}</span></div>`;
+function calibration(d){const f=[...d.fills].sort((a,b)=>a.t-b.t);let real=0,est=0,start=null;
+ f.forEach((x,i)=>{if(!x.full)return;if(start!==null){const l=f.slice(start+1,i+1).reduce((s,y)=>s+y.litres,0),km=x.odo-f[start].odo;
+  const tr=d.trips.filter(t=>t.finished&&!t.demo&&t.fuel!=null&&t.start>=f[start].t&&t.start<x.t),e=tr.reduce((s,t)=>s+t.fuel,0),k=tr.reduce((s,t)=>s+t.distance,0)/1000;
+  if(km>50&&e>1&&k>=km*.85&&k<=km*1.15){real+=l;est+=e}}start=i});return est?Math.min(2,Math.max(.5,real/est)):null}
+function odometer(d){const b=parseFloat(d.settings.odo);if(!isFinite(b))return null;const after=+(d.settings.odo_after_trip||0);return b+d.trips.filter(t=>t.id>after&&!t.demo).reduce((s,t)=>s+t.distance,0)/1000}
+function drawUte(){const d=ute,cal=calibration(d)||1,odo=odometer(d),q=$('#tripfind').value.toLowerCase();
+ const trips=d.trips.filter(t=>t.finished).sort((a,b)=>b.start-a.start),real=trips.filter(t=>!t.demo);
+ $('#utetotals').innerHTML=tile('Trips',n0(real.length))+tile('Distance recorded',n0(real.reduce((s,t)=>s+t.distance,0)/1000),'km')+tile('Fuel used',n0(real.reduce((s,t)=>s+(t.fuel||0),0)*cal),'L est.')+tile('Odometer',n0(odo),'km');
+ const shown=trips.filter(t=>when(t.start).toLowerCase().includes(q));
+ $('#utetrips').innerHTML=shown.length?'<tr><th>Start</th><th>Distance</th><th>Time</th><th>Top speed</th><th>Fuel (est.)</th></tr>'+shown.map(t=>`<tr class="pick" tabindex="0" data-id="${+t.id}"><td>${esc(when(t.start))}${t.demo?' · demo':''}</td><td>${n0(t.distance/1000,1)} km</td><td>${mins(t.duration)}</td><td>${n0(t.max_speed)} km/h</td><td>${t.fuel==null?'–':n0(t.fuel*cal,2)+' L'}</td></tr>`).join(''):'<tr><td class="mut">No trips.</td></tr>';
+ $$('#utetrips tr.pick').forEach(r=>{r.onclick=()=>showTrip(+r.dataset.id);r.onkeydown=e=>{if(e.key==='Enter')showTrip(+r.dataset.id)}});
+ $('#uteservice').innerHTML='<tr><th>Job</th><th>Interval</th><th>Last done</th><th>Due</th><th>What to check</th></tr>'+d.service_items.map(i=>{
+  const km=i.every_km&&i.last_km!=null&&odo!=null?i.last_km+i.every_km-odo:null,days=i.every_months&&i.last_t?Math.floor((i.last_t+i.every_months*30.44*864e5-Date.now())/864e5):null;
+  const due=km==null&&days==null?'<span class="mut">Not recorded</span>':(km!=null&&km<=0)||(days!=null&&days<=0)?'<b class="err">Due</b>':`<span class="${(km!=null&&km<=1000)||(days!=null&&days<=30)?'warnt':'ok'}">${[km==null?'':n0(km)+' km',days==null?'':days+' days'].filter(Boolean).join(' / ')}</span>`;
+  return `<tr><td><b>${esc(i.name)}</b></td><td>${[i.every_km?n0(i.every_km)+' km':'',i.every_months?i.every_months+' months':''].filter(Boolean).join(' / ')}</td><td>${i.last_km==null?'–':n0(i.last_km)+' km'}</td><td>${due}</td><td class="mut">${esc(i.checks).replace(/\n/g,'<br>')}</td></tr>`}).join('');
+ $('#utelog').innerHTML=d.service_log.length?'<tr><th>Date</th><th>Job</th><th>Odometer</th><th>Cost</th><th>Notes</th></tr>'+[...d.service_log].sort((a,b)=>b.t-a.t).map(e=>`<tr><td>${esc(when(e.t))}</td><td>${esc(e.name)}</td><td>${n0(e.odo)}</td><td>${e.cost==null?'–':'$'+n0(e.cost,2)}</td><td>${esc(e.notes)}</td></tr>`).join(''):'<tr><td class="mut">No services recorded.</td></tr>';
+ $('#utefills').innerHTML=d.fills.length?'<tr><th>Date</th><th>Odometer</th><th>Litres</th><th>Cost</th><th>Full</th></tr>'+[...d.fills].sort((a,b)=>b.t-a.t).map(f=>`<tr><td>${esc(when(f.t))}</td><td>${n0(f.odo)}</td><td>${n0(f.litres,1)}</td><td>${f.cost==null?'–':'$'+n0(f.cost,2)}</td><td>${f.full?'Yes':'No'}</td></tr>`).join(''):'<tr><td class="mut">No fill-ups recorded.</td></tr>';}
+function showTrip(id){const t=ute.trips.find(x=>x.id===id),pts=ute.points.filter(p=>p.trip_id===id&&p.lat!=null).sort((a,b)=>a.t-b.t),cal=calibration(ute)||1;
+ $('#tripcard').hidden=false;$('#triptitle').textContent=when(t.start)+' · route shape (the head unit shows it on the street map)';
+ const c=$('#route'),w=c.width=c.clientWidth*2,h=c.height=c.clientHeight*2,x=c.getContext('2d');x.clearRect(0,0,w,h);
+ if(pts.length>1){const la=pts.map(p=>p.lat),lo=pts.map(p=>p.lon),a=Math.min(...la),b=Math.max(...la),cc=Math.min(...lo),dd=Math.max(...lo),k=Math.cos((a+b)/2*Math.PI/180);
+  const W=Math.max((dd-cc)*k,1e-5),H=Math.max(b-a,1e-5),s=Math.min((w-60)/W,(h-60)/H),at=p=>[((p.lon-cc)*k-W/2)*s+w/2,(H/2-(p.lat-a))*s+h/2];
+  x.lineWidth=8;x.lineCap='round';for(let i=1;i<pts.length;i++){const v=pts[i].speed;x.strokeStyle=v==null||v<50?'#007aff':v<90?'#af52de':'#ff3b30';x.beginPath();x.moveTo(...at(pts[i-1]));x.lineTo(...at(pts[i]));x.stroke()}
+  for(const [p,col] of [[pts[0],'#34c759'],[pts.at(-1),'#8e8e93']]){x.fillStyle=col;x.beginPath();x.arc(...at(p),12,0,7);x.fill()}}
+ const moving=t.moving/3600000;
+ $('#tripstats').innerHTML=tile('Distance',n0(t.distance/1000,1),'km')+tile('Time',mins(t.duration))+tile('Idling',mins(t.idle))+tile('Average speed',n0(moving?t.distance/1000/moving:0),'km/h')+tile('Top speed',n0(t.max_speed),'km/h')+tile('Fuel',t.fuel==null?'–':n0(t.fuel*cal,2),'L est.')+tile('Max revs',n0(t.max_rpm||null),'rpm')+tile('Max coolant',n0(t.max_coolant),'°C');
+ $('#tripcard').scrollIntoView({behavior:'smooth',block:'start'})}
+$('#utefile').onchange=e=>run(async()=>{const f=e.target.files[0];if(!f)return;let d;try{d=JSON.parse(await f.text())}catch(x){throw new Error('That file could not be read')}
+ if(d.format!=='openmltriton-backup'||!['trips','points','fills','service_items','service_log'].every(k=>Array.isArray(d[k])))throw new Error('That is not an OpenMLTriton backup');
+ d.settings=d.settings||{};ute=d;$('#uteview').hidden=false;$('#tripcard').hidden=true;$('#uteinfo').textContent=f.name;drawUte()});
+$('#tripfind').oninput=()=>ute&&drawUte();
+
+// ---- manuals
+const manLink=(name,page)=>'/manual?name='+encodeURIComponent(name)+(page?'#page='+page:'');
+async function manList(){const m=await api('/api/manual/list');$('#manlist').innerHTML=m.length?m.map(d=>`<tr><td><a href="${manLink(d.name)}" target="_blank" rel="noopener">${esc(d.name)}</a></td><td class="mut">${n0(d.size/1048576,1)} MB</td><td class="mut">${d.searchable?'searchable':'not searchable'}</td></tr>`).join(''):'<tr><td class="mut">None yet. Add your PDFs below.</td></tr>'}
+let manTimer;
+$('#manq').oninput=()=>{clearTimeout(manTimer);manTimer=setTimeout(()=>run(async()=>{const q=$('#manq').value,h=await api('/api/manual/search?q='+encodeURIComponent(q));if(q!==$('#manq').value)return;
+ $('#manhits').innerHTML=h.length?h.map(x=>`<tr><td style="white-space:nowrap"><a href="${manLink(x.name,x.page)}" target="_blank" rel="noopener">page ${x.page}</a></td><td>${esc(x.snippet)}<div class="mut">${esc(x.name)}</div></td></tr>`).join(''):q.length<3?'':'<tr><td class="mut">No pages found.</td></tr>'}),300)};
+$('#manadd').onchange=e=>run(async()=>{for(const f of e.target.files){$('#manmsg').textContent='Adding '+f.name+'...';await api('/api/manual/add',{method:'POST',body:f,headers:{'X-Filename':encodeURIComponent(f.name)}})}e.target.value='';$('#manmsg').textContent='Added.';await manList()});
+run(manList);
+
+// ---- connection
+let connected=false;
+async function ports(){const p=await api('/api/ports');const keep=$('#port').value;$('#port').innerHTML=p.filter(x=>x.id!=='sim-boot').map(x=>`<option value="${esc(x.id)}">${esc(x.label)}</option>`).join('');if(p.some(x=>x.id===keep&&x.id!=='sim-boot'))$('#port').value=keep}
+async function status(){const s=await api('/api/status');connected=s.connected;
+ $('#status').textContent=s.connected?'Connected':'Disconnected';$('#status').className='pill'+(s.connected?' on':'');
+ $('#connect').textContent=s.connected?'Disconnect':'Connect';$('#connect').className=s.connected?'':'p';
+ $('#extra').textContent=s.connected?[s.transport,s.protocol,s.battery?s.battery+' V':''].filter(Boolean).join(' · '):'';}
+$('#quit').onclick=()=>run(async()=>{const s=await api('/api/status');if(!confirm(s.unsaved?'You have ROM edits that are NOT downloaded. Quit and lose them?':'Quit OpenMLTriton?'))return;live.on=false;clearInterval(statusTimer);await post('/api/quit');document.body.innerHTML='<p style="padding:40px">OpenMLTriton has closed. You can close this tab.</p>'});
+$('#refresh').onclick=()=>run(async()=>{await ports();await bports()});
+$('#connect').onclick=()=>run(async()=>{ if(connected){await post('/api/disconnect');live.on=false;resetScan()}else{$('#connect').disabled=true;try{await post('/api/connect',{port:$('#port').value,protocol:$('#proto').value})}finally{$('#connect').disabled=false}} await status();updLive()});
+
+// ---- live data
+const live={on:false,next:0,pids:[],series:{}};
+const DEFAULT=[0x0C,0x05,0x04,0x0B,0x11,0x0E,0x06,0x07,0x14];
+$('#scan').onclick=()=>run(async()=>{$('#scaninfo').textContent='Scanning... (older cars can take 15 seconds)';let r;try{r=await api('/api/scan')}catch(e){$('#scaninfo').textContent='Scan failed.';throw e}
+ $('#scaninfo').textContent=`VIN ${r.info.VIN} · Calibration ID ${r.info.CAL_ID}`;
+ $('#pids').innerHTML=r.pids.filter(p=>p.known).map(p=>`<label><input type="checkbox" value="${p.id}" ${DEFAULT.includes(p.id)?'checked':''}> ${p.name}</label>`).join('')||'<span class="mut">No readable sensors reported.</span>';updLive()});
+function resetScan(){$('#pids').innerHTML='';$('#tiles').innerHTML='';$('#scaninfo').textContent='Connect, then scan to see which sensors your ECU reports.';$('#dtcs').innerHTML=''}
+function updLive(){$('#livego').disabled=!connected||!$$('#pids input').length;$('#livego').textContent=live.on?'Stop live data':'Start live data'}
+$('#livego').onclick=()=>run(async()=>{if(live.on){await post('/api/live/stop');live.on=false}else{
+ const ids=$$('#pids input:checked').map(i=>+i.value);if(!ids.length)return toast('Tick at least one sensor',1);
+ await post('/api/live/start',{pids:ids});live.on=true;live.next=0;live.pids=ids;live.series={};
+ $('#tiles').innerHTML=ids.map(i=>`<div class="tile" id="tile${i}"><div class="n">&nbsp;</div><div><span class="v">--</span><span class="u"></span></div><canvas></canvas></div>`).join('');poll()} updLive()});
+async function poll(){ if(!live.on)return; try{const d=await api('/api/live?since='+live.next);live.next=d.next;
+  $('#liveerr').textContent=d.error;if(!d.running){live.on=false;updLive()}
+  for(const r of d.rows)for(const p of live.pids){const v=r[p];(live.series[p]=live.series[p]||[]).push(v);if(live.series[p].length>120)live.series[p].shift()}
+  for(const p of live.pids){const t=$('#tile'+p),m=d.meta[p],s=live.series[p]||[];if(!t||!m)continue;const last=[...s].reverse().find(x=>x!=null);
+   t.querySelector('.n').textContent=m.name;t.querySelector('.v').textContent=last==null?'--':(Math.abs(last)>=100?Math.round(last):last.toFixed(1));t.querySelector('.u').textContent=m.unit;spark(t.querySelector('canvas'),s)}
+ }catch(e){}
+ setTimeout(poll,250)}
+function spark(c,s){const w=c.width=c.clientWidth*2,h=c.height=72,x=c.getContext('2d');x.clearRect(0,0,w,h);const v=s.filter(a=>a!=null);if(v.length<2)return;
+ const lo=Math.min(...v),hi=Math.max(...v),r=(hi-lo)||1;x.strokeStyle=getComputedStyle(document.body).getPropertyValue('--acc').trim();x.lineWidth=3;x.beginPath();
+ s.forEach((a,i)=>{if(a==null)return;const px=i/(Math.max(s.length-1,1))*w,py=h-6-((a-lo)/r)*(h-12);i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()}
+
+// ---- codes
+const manualFor=c=>{tab('manual');$('#manq').value=c;$('#manq').oninput()};
+const meaning=c=>esc(c.text)+(c.also?`<div class="mut">Standard meaning: ${esc(c.also)}</div>`:'');
+$('#readdtc').onclick=()=>run(async()=>{const d=await api('/api/dtc');$('#dtcs').innerHTML=d.length?'<tr><th>Code</th><th>Meaning</th><th>Source</th><th>Status</th></tr>'+d.map(c=>`<tr><td><b>${esc(c.code)}</b></td><td>${meaning(c)}<div><a href="#" onclick="manualFor('${esc(c.code)}');return false">Search manuals</a></div></td><td class="mut">${c.source}</td><td>${c.pending?'Pending':'Stored'}</td></tr>`).join(''):'<tr><td class="ok">No trouble codes stored.</td></tr>'});
+let dtcTimer;
+async function dtcSearch(){const q=$('#dtcq').value;const d=await api('/api/dtc/search?q='+encodeURIComponent(q));if(q!==$('#dtcq').value)return;
+ $('#dtcall').innerHTML=d.length?'<tr><th>Code</th><th>Meaning</th><th>Source</th></tr>'+d.map(c=>`<tr><td><b>${esc(c.code)}</b></td><td>${meaning(c)}</td><td class="mut">${c.source}</td></tr>`).join(''):'<tr><td class="mut">No match.</td></tr>'}
+$('#dtcq').oninput=()=>{clearTimeout(dtcTimer);dtcTimer=setTimeout(()=>run(dtcSearch),200)};
+run(dtcSearch);
+$('#cleardtc').onclick=()=>run(async()=>{if(!confirm('Clear all trouble codes? This also resets fuel trims and readiness monitors.'))return;await post('/api/clear');toast('Codes cleared');$('#dtcs').innerHTML=''});
+
+// ---- ROM tuner
+const F=['name','address','rows','cols','dtype','scale','offset','units','min','max','x_address','x_count','y_address','y_count'];
+$('#mapform').innerHTML=F.map(f=>`<label>${f.replace('_',' ')}<${f=='dtype'?'select':'input'} id="f_${f}">${f=='dtype'?['u8','i8','u16','i16','u32'].map(t=>`<option>${t}</option>`).join('')+'</select>':'</input>'}</label>`).join('');
+['rows','cols','scale'].forEach(f=>$('#f_'+f).value=f=='scale'?1:1);
+async function romInfo(){const i=await api('/api/rom/info');$('#rominfo').textContent=i.loaded?`${i.name} · ${i.size.toLocaleString()} bytes · sha256 ${i.sha256}… · ${i.changed_bytes} bytes changed`:'No ROM loaded. Open a stock ROM .bin you have read from your ECU.';
+ $('#sums').textContent=i.loaded?`sum32 ${i.sum32} · sum16 ${i.sum16}`:'';
+ $('#m32rsum').textContent=i.loaded?(i.m32r_checksum_ok===null?'M32R checksum: ROM too small for this scheme':'M32R checksum: '+(i.m32r_checksum_ok?'PASS':'fail')):''}
+async function maps(){const m=await api('/api/rom/maps');$('#maps').innerHTML=m.map(x=>`<option value="${esc(x.name)}">${esc(x.name)}</option>`).join('')||'<option value="">(no maps defined yet)</option>';return m}
+$('#romfile').onchange=e=>run(async()=>{const f=e.target.files[0];if(!f)return;await api('/api/rom/load',{method:'POST',body:await f.arrayBuffer(),headers:{'X-Filename':encodeURIComponent(f.name)}});e.target.value='';cur=null;$('#mapview').innerHTML='';$('#axeslist').innerHTML='';await romInfo();toast('ROM loaded')});
+$('#defimport').onchange=e=>run(async()=>{const f=e.target.files[0];if(!f)return;const r=await post('/api/rom/maps/import',JSON.parse(await f.text()));e.target.value='';await maps();toast(r.count+' maps imported')});
+$('#romrevert').onclick=()=>run(async()=>{if(confirm('Discard all edits?')){await api('/api/rom/revert',{method:'POST'});await romInfo();$('#mapview').innerHTML=''}});
+$('#savemap').onclick=()=>run(async()=>{const g=f=>$('#f_'+f).value.trim();const n=f=>{if(g(f)==='')return null;const v=Number(g(f));if(!Number.isFinite(v))throw new Error(f.replace('_',' ')+' is not a number');return v};
+ const d={name:g('name'),address:n('address'),rows:n('rows'),cols:n('cols'),dtype:g('dtype'),scale:n('scale')??1,offset:n('offset')||0,units:g('units'),min:n('min'),max:n('max')};
+ if(!d.name||d.address==null)throw new Error('Name and address are required');
+ if(g('x_address'))d.x_axis={address:n('x_address'),count:n('x_count')||d.cols,dtype:'u16'};if(g('y_address'))d.y_axis={address:n('y_address'),count:n('y_count')||d.rows,dtype:'u16'};
+ await post('/api/rom/maps/save',d);await maps();toast('Saved')});
+$('#delmap').onclick=()=>run(async()=>{if($('#maps').value){await post('/api/rom/maps/delete',{name:$('#maps').value});await maps();$('#mapview').innerHTML=''}});
+let cur=null;
+$('#openmap').onclick=()=>run(async()=>{const n=$('#maps').value;if(!n)return;cur=await api('/api/rom/map?name='+encodeURIComponent(n));drawMap()});
+function heat(v,lo,hi){const t=(v-lo)/((hi-lo)||1);return `hsla(${220-220*t},70%,50%,.28)`}
+function drawMap(){const m=cur,all=m.table.flat(),lo=Math.min(...all),hi=Math.max(...all),u=m.def.units||'';
+ let h=`<div class="row" style="margin-bottom:8px"><b>${esc(m.def.name)}</b><span class="mut">${esc(u)}</span><span style="flex:1"></span><input id="pct" type="number" step="0.5" value="0" style="width:80px"> %<button id="applypct">Scale all</button><button class="p" id="applymap">Apply to ROM</button></div><div class="grid"><table><tr><th></th>`;
+ for(let c=0;c<m.def.cols;c++)h+=`<th>${m.x?Math.round(m.x[c]*100)/100:c}</th>`;h+='</tr>';
+ m.table.forEach((r,i)=>{h+=`<tr><th>${m.y?Math.round(m.y[i]*100)/100:i}</th>`+r.map((v,j)=>`<td style="background:${heat(v,lo,hi)}"><input data-r="${i}" data-c="${j}" value="${+v.toFixed(6)}" data-v="${+v.toFixed(6)}" title="stock: ${+m.original[i][j].toFixed(3)}" ${v!==m.original[i][j]?'style="font-weight:700;border-color:var(--acc)"':''}></td>`).join('')+'</tr>'});
+ $('#mapview').innerHTML=h+'</table></div>';
+ $('#applypct').onclick=()=>{const k=1+(+$('#pct').value)/100;if(k!==1)$$('#mapview .grid input').forEach(i=>i.value=+(i.value*k).toFixed(6))};
+ $('#applymap').onclick=()=>run(async()=>{const t=m.table.map(r=>r.slice());for(const i of $$('#mapview .grid input')){if(i.value===i.dataset.v)continue;const v=Number(i.value);if(i.value.trim()===''||!Number.isFinite(v))throw new Error('Every edited cell needs a number');t[+i.dataset.r][+i.dataset.c]=v}
+  await post('/api/rom/map/write',{name:m.def.name,table:t});await romInfo();cur=await api('/api/rom/map?name='+encodeURIComponent(m.def.name));drawMap();toast('Applied to ROM in memory - download to save')})}
+$('#axes').onclick=()=>run(async()=>{const a=await api('/api/rom/axes');$('#axeslist').innerHTML=a.length?'<table>'+a.map(x=>`<tr><td><code>0x${x.address.toString(16).toUpperCase()}</code></td><td>${x.count} values</td><td class="mut">${x.values.slice(0,6).join(', ')} … ${x.values.at(-1)}</td><td><button onclick="useAxis(${x.address},${x.count})">Use as X axis</button></td></tr>`).join('')+'</table>':'<span class=mut>None found.</span>'});
+function useAxis(a,n){$('#f_x_address').value='0x'+a.toString(16);$('#f_x_count').value=n;$('#f_cols').value=n;toast('X axis copied into the definition form')}
+$('#fixsum').onclick=()=>run(async()=>{if(!$('#sumaddr').value)throw new Error('Enter the adjust-word address');await post('/api/rom/fixsum',{address:$('#sumaddr').value});await romInfo();toast('Checksum adjusted')});
+$('#fixsumM32r').onclick=()=>run(async()=>{if(!confirm('This uses an unverified, research-based formula - only continue if you can re-dump this ROM if it goes wrong. Continue?'))return;await post('/api/rom/fixsum',{scheme:'mitsubishi_m32r'});await romInfo();toast('M32R checksum adjusted')});
+
+// ---- flash / advanced
+api('/api/flash/status').then(f=>$('#flashmsg').textContent=f.reason);
+async function bports(){const p=await api('/api/ports');$('#bport').innerHTML=p.filter(x=>x.id!=='sim').map(x=>`<option value="${esc(x.id)}">${esc(x.label)}</option>`).join('')}
+const bargs=()=>({port:$('#bport').value,baud:$('#bbaud').value,unlock:$('#bunlock').value.replace(/\s/g,''),size:$('#bsize').value});
+$('#bprobe').onclick=()=>run(async()=>{$('#bout').textContent='Probing...';const r=await post('/api/boot/probe',bargs());$('#bout').textContent=JSON.stringify(r,null,2)});
+$('#bprobe2').onclick=()=>run(async()=>{$('#bmsg2').textContent='';$('#bout2').textContent='Trying the alternate protocol...';const r=await post('/api/boot/probe_kline',{port:$('#bport').value});$('#bout2').textContent=JSON.stringify(r,null,2);$('#bmsg2').textContent=r.answered?'The ECU answered this framing.':'No reply with this framing.'});
+$('#bprobe3').onclick=()=>run(async()=>{$('#bmsg3').textContent='';$('#bout3').textContent='Asking for 64 bytes, no key sent...';const r=await post('/api/boot/read_probe',{port:$('#bport').value,address:'0x8000',length:64});$('#bout3').textContent=JSON.stringify(r,null,2);$('#bmsg3').textContent=r.answered?'The ECU answered.':'No reply - expected without the unlock code.'});
+$('#bread').onclick=()=>run(async()=>{await post('/api/boot/read',bargs());bpoll()});
+$('#bcancel').onclick=()=>run(()=>post('/api/boot/cancel'));
+async function bpoll(){const p=await api('/api/boot/progress');$('#bprog').max=p.total||1;$('#bprog').value=p.done;
+ $('#bmsg').textContent=p.running?`${p.done}/${p.total} pages`:(p.error?'':p.file?'Saved: '+p.file:'');
+ if(p.error){$('#bmsg').textContent=p.error;$('#bmsg').className='err'}else $('#bmsg').className='mut';
+ if(p.running)setTimeout(bpoll,300);else if(p.file){romInfo();toast('ROM read and loaded into the ROM tuner')}}
+bports();
+$('#rawgo').onclick=()=>run(async()=>{const r=await post('/api/raw',{hex:$('#rawhex').value.replace(/\s/g,'')});$('#rawout').textContent=r.join('\n')});
+$('#udsopen').onclick=()=>run(async()=>{$('#udsstatus').textContent='Opening...';const r=await post('/api/uds/session');$('#udsstatus').textContent=r.status});
+function udsRows(rows){$('#udsout').innerHTML='<tr><th>Identifier</th><th>Name</th><th>Result</th></tr>'+rows.map(r=>`<tr><td><code>${esc(r.did.toString(16).toUpperCase().padStart(4,'0'))}</code></td><td class="mut">${esc(r.label||'')}</td><td>${r.ok?`<b>${esc(r.data)}</b> ${r.text?'<span class="mut">"'+esc(r.text)+'"</span>':''}`:`<span class="mut">${esc(r.detail)}</span>`}</td></tr>`).join('')}
+$('#udscommon').onclick=()=>run(async()=>{const c=await api('/api/uds/common');const r=await post('/api/uds/sweep',{dids:c.map(x=>x.did)});udsRows(r)});
+$('#udssweep').onclick=()=>run(async()=>{const ids=$('#udscustom').value.trim().split(/[\s,]+/).filter(Boolean);if(!ids.length)throw new Error('Type at least one identifier, e.g. F190');const r=await post('/api/uds/sweep',{dids:ids});udsRows(r)});
+$('#romdl').onclick=e=>{if($('#rominfo').textContent.startsWith('No ROM')){e.preventDefault();toast('Load a ROM first',1)}};
+(async()=>{await run(ports);await run(async()=>{if((await api('/api/status')).live)await post('/api/live/stop')});await run(status);await run(maps);await run(romInfo)})();
+var statusTimer=setInterval(()=>{if(!live.on)run(status)},5000);
+</script></body></html>

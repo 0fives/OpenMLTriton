@@ -1,0 +1,25 @@
+# Large/copyrighted assets kept local only - see README for how to get them
+/ML manual pack/
+/android/maps/
+
+# Build output (regenerate with the commands in README.md / docs/)
+/dist/
+/OpenMLTriton.apk
+/android/app/build/
+/android/build/
+/android/.gradle/
+/android/local.properties
+*.iml
+.idea/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
